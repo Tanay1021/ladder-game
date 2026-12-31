@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#245bd6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="사다리 타기">
+<title>사다리 타기</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --ink: #172033;
+    --muted: #667085;
+    --line: #dbe3f0;
+    --primary: #245bd6;
+    --primary-dark: #1b47ad;
+    --primary-soft: #eaf0ff;
+    --win: #16a34a;
+    --win-soft: #dcfce7;
+    --pass: #64748b;
+    --pass-soft: #f1f5f9;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    min-height: 100%;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  body {
+    padding: max(12px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+  }
+
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px 16px 22px;
+    box-shadow: 0 10px 32px rgba(23, 32, 51, 0.08);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .title-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #secretTarget {
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 10px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .sub {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Setup Screen */
+  .setup-card {
+    background: #f8faff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .setup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+    text-align: left;
+  }
+
+  .field input[type="number"],
+  .name-input {
+    width: 100%;
+    height: 44px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    padding: 0 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .field input[type="number"]:focus,
+  .name-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(36, 91, 214, 0.14);
+  }
+
+  .btn {
+    border: 0;
+    border-radius: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.08s, background 0.15s, border-color 0.15s;
+    font-family: inherit;
+    user-select: none;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+  }
+
+  .btn-soft {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid #cddcff;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .btn-outline {
+    background: #fff;
+    color: #334155;
+    border: 1px solid #d0d9e8;
+    height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .btn-full {
+    width: 100%;
+  }
+
+  .names-panel {
+    margin-top: 16px;
+    display: none;
+  }
+
+  .names-panel.active {
+    display: block;
+  }
+
+  .names-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .names-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+  }
+
+  .name-inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .name-slot {
+    position: relative;
+  }
+
+  .name-slot span {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+    background: var(--primary-soft);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .name-slot .name-input {
+    padding-left: 38px;
+    height: 42px;
+    font-size: 14.5px;
+  }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    min-height: 18px;
+    margin: 6px 0 8px;
+  }
+
+  /* Game Screen */
+  #gameSection {
+    display: none;
+  }
+
+  #gameSection.active {
+    display: block;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .toolbar-main {
+    display: flex;
+    justify-content: center;
+  }
+
+  .toolbar-main .btn-primary {
+    width: 100%;
+    max-width: 340px;
+    height: 42px;
+    font-size: 14.5px;
+  }
+
+  .toolbar-sub {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .toolbar-sub .btn {
+    height: 36px;
+    padding: 0 6px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .toolbar-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .info-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .scroll-hint {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 6px;
+    display: none;
+  }
+
+  .scroll-hint.show {
+    display: block;
+  }
+
+  /* Ladder Board */
+  .board-wrap {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    padding: 12px 10px 14px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .board-inner {
+    width: 100%;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .slot-row {
+    display: flex;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .slot-cell {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 3px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .player-btn {
+    width: 100%;
+    border: 1.5px solid #d5e0f0;
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 7px 3px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
+    font-family: inherit;
+    min-height: 60px;
+  }
+
+  .player-btn:active {
+    transform: scale(0.96);
+  }
+
+  .player-btn.selected {
+    border-color: var(--primary);
+    background: #eef4ff;
+    box-shadow: 0 4px 12px rgba(36, 91, 214, 0.16);
+  }
+
+  .player-btn.done-win {
+    border-color: var(--win);
+    background: var(--win-soft);
+  }
+
+  .player-btn.done-pass {
+    border-color: #cbd5e1;
+    background: #f8fafc;
+  }
+
+  .p-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .player-btn.done-win .p-num {
+    background: var(--win);
+    color: #fff;
+  }
+
+  .p-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .p-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    display: none;
+  }
+
+  .p-badge.win {
+    display: inline-block;
+    background: var(--win);
+    color: #fff;
+  }
+
+  .p-badge.pass {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #475569;
+  }
+
+  .canvas-box {
+    width: 100%;
+    height: 280px;
+    position: relative;
+    margin: 2px 0;
+  }
+
+  #ladderCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .outcome-card {
+    width: 100%;
+    border-radius: 10px;
+    border: 1.5px solid #d5e0f0;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-align: center;
+    padding: 9px 2px;
+    transition: all 0.2s;
+  }
+
+  .outcome-card.revealed.win {
+    background: var(--win-soft);
+    border-color: var(--win);
+    color: #15803d;
+  }
+
+  .outcome-card.revealed.pass {
+    background: var(--pass-soft);
+    border-color: #cbd5e1;
+    color: #64748b;
+  }
+
+  .status-bar {
+    margin-top: 12px;
+    text-align: center;
+    min-height: 28px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  .status-bar.win {
+    color: var(--win);
+  }
+
+  .status-bar.pass {
+    color: #475569;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+    backdrop-filter: blur(2px);
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    max-height: 86vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px 18px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    animation: popIn 0.2s ease-out;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.94) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .modal-desc {
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* Win Popup (ONLY green timer bar, NO text below) */
+  #winPopupBackdrop {
+    cursor: pointer;
+    z-index: 1200;
+  }
+
+  .win-modal {
+    max-width: 340px;
+    text-align: center;
+    padding: 28px 22px 22px;
+    cursor: pointer;
+  }
+
+  .win-emoji {
+    font-size: 52px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+
+  .win-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--win);
+    margin-bottom: 4px;
+  }
+
+  .win-name {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 0 0 20px;
+  }
+
+  .timer-track {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e, #16a34a);
+    border-radius: 999px;
+    transform-origin: left center;
+  }
+
+  /* Order Modal */
+  .order-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .order-item {
+    border: 1.5px solid #d5e0f0;
+    background: #f8faff;
+    border-radius: 12px;
+    padding: 10px 8px;
+    cursor: pointer;
+    text-align: center;
+    font-weight: 700;
+    font-size: 14px;
+    position: relative;
+    transition: all 0.12s;
+  }
+
+  .order-item.picked {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+  }
+
+  .order-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(36, 91, 214, 0.3);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  /* All Results Modal */
+  .res-section-title {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 12px 0 8px;
+    color: #334155;
+  }
+
+  .res-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .res-chip {
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .res-chip.win {
+    background: var(--win-soft);
+    color: #15803d;
+    border: 1px solid #86efac;
+  }
+
+  .res-chip.pass {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+
+  /* Hidden Settings Modal */
+  .hidden-group {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .hidden-group h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hidden-input-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .hidden-input-row input {
+    flex: 1;
+    height: 38px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0 10px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 28px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .tag.win {
+    background: var(--win-soft);
+    color: #15803d;
+  }
+
+  .tag.pass {
+    background: var(--danger-soft);
+    color: #b91c1c;
+  }
+
+  .tag button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-weight: 900;
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  /* Confetti */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1300;
+  }
+
+  @media (max-width: 600px) {
+    .app {
+      padding: 16px 12px 18px;
+      border-radius: 18px;
+    }
+    h1 {
+      font-size: 22px;
+    }
+    .toolbar-sub {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .canvas-box {
+      height: 255px;
+    }
+    .p-name {
+      font-size: 12.5px;
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<main class="app">
+  <header>
+    <div class="title-row">
+      <span id="secretTarget" aria-label="사다리 타기 아이콘">🎯</span>
+      <h1>사다리 타기</h1>
+    </div>
+    <p class="sub" id="headerSub">참가 인원과 당첨 수를 입력하고 사다리 타기를 시작하세요.</p>
+  </header>
+
+  <!-- Setup Section -->
+  <section id="setupSection">
+    <div class="setup-card">
+      <div class="setup-grid">
+        <div class="field">
+          <label for="countInput">참가 인원</label>
+          <input id="countInput" type="number" inputmode="numeric" min="2" max="30" placeholder="예: 13" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="winCountInput">당첨 수</label>
+          <input id="winCountInput" type="number" inputmode="numeric" min="1" max="29" value="1" autocomplete="off">
+        </div>
+      </div>
+      <button id="makeSlotsBtn" class="btn btn-primary btn-full" type="button">칸 만들기</button>
+      <div id="setupError" class="error-msg"></div>
+
+      <div id="namesPanel" class="names-panel">
+        <div class="names-head">
+          <h2>참가자 이름 입력</h2>
+          <button id="resetNamesBtn" class="btn btn-outline" type="button">↺ 초기화</button>
+        </div>
+        <div id="nameInputsGrid" class="name-inputs-grid"></div>
+        <button id="startGameBtn" class="btn btn-primary btn-full" type="button">사다리 만들기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game Section -->
+  <section id="gameSection">
+    <div class="toolbar">
+      <div class="toolbar-main">
+        <button id="showAllBtn" class="btn btn-primary" type="button">👀 당첨 결과 한번에 보기</button>
+      </div>
+      <div class="toolbar-sub">
+        <button id="toggleRevealBtn" class="btn btn-outline" type="button">👁️ 하단 공개</button>
+        <button id="reorderBtn" class="btn btn-soft" type="button">🔢 순번 정하기</button>
+        <button id="shuffleBtn" class="btn btn-outline" type="button">🔀 랜덤 섞기</button>
+        <button id="redrawBtn" class="btn btn-outline" type="button">🔄 다시 그리기</button>
+      </div>
+      <div class="toolbar-bottom-row">
+        <span id="infoPill" class="info-pill">총 0명 · 당첨 1명</span>
+        <button id="backSetupBtn" class="btn btn-outline" type="button" style="height:32px;font-size:12px;">⚙️ 인원 다시 설정</button>
+      </div>
+    </div>
+
+    <div id="scrollHint" class="scroll-hint">← 좌우로 밀어서 전체 사다리를 확인하세요 →</div>
+
+    <div class="board-wrap" id="boardWrap">
+      <div class="board-inner" id="boardInner">
+        <div class="slot-row" id="topRow"></div>
+        <div class="canvas-box">
+          <canvas id="ladderCanvas"></canvas>
+        </div>
+        <div class="slot-row" id="bottomRow"></div>
+      </div>
+    </div>
+
+    <div id="statusBar" class="status-bar"></div>
+  </section>
+</main>
+
+<!-- Win Popup Modal (5s green progress bar ONLY, no countdown text) -->
+<div id="winPopupBackdrop" class="modal-backdrop">
+  <div class="modal win-modal" id="winPopupCard">
+    <div class="win-emoji">🎉</div>
+    <div class="win-title">축하합니다! 당첨!</div>
+    <div class="win-name" id="winPopupName"></div>
+    <div class="timer-track">
+      <div class="timer-fill" id="winTimerFill"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Reorder Modal -->
+<div id="orderModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3>🔢 순번 다시 정하기</h3>
+    <p class="modal-desc">1번부터 순서대로 참가자를 눌러주세요. 다시 누르면 취소됩니다.</p>
+    <div id="orderGrid" class="order-grid"></div>
+    <div class="modal-actions">
+      <button id="orderResetBtn" class="btn btn-outline" type="button">↺ 초기화</button>
+      <button id="orderAutoBtn" class="btn btn-soft" type="button">나머지 자동 배정</button>
+      <button id="orderCancelBtn" class="btn btn-outline" type="button">취소</button>
+      <button id="orderConfirmBtn" class="btn btn-primary" type="button" style="height:38px;font-size:13.5px;">순번 확정</button>
+    </div>
+  </div>
+</div>
+
+<!-- All Results Modal -->
+<div id="allModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3>👀 전체 당첨 결과</h3>
+    <p class="modal-desc" id="allModalSub"></p>
+    <div class="res-section-title">🎉 당첨</div>
+    <div id="allWinChips" class="res-chips"></div>
+    <div class="res-section-title">패스</div>
+    <div id="allPassChips" class="res-chips"></div>
+    <div class="modal-actions">
+      <button id="allModalCloseBtn" class="btn btn-primary btn-full" type="button" style="height:40px;">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden Settings Modal -->
+<div id="hiddenModalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3>🔒 히든 설정</h3>
+    <p class="modal-desc">설정한 이름은 어느 순번에 있든 우선 적용됩니다.</p>
+
+    <div class="hidden-group">
+      <h4>🎉 무조건 당첨되는 이름</h4>
+      <div class="hidden-input-row">
+        <input id="forceWinInput" type="text" placeholder="이름 입력 (예: 이종환)">
+        <button id="addForceWinBtn" class="btn btn-primary" type="button" style="height:38px;padding:0 14px;font-size:13px;">추가</button>
+      </div>
+      <div id="forceWinTags" class="tag-list"></div>
+    </div>
+
+    <div class="hidden-group">
+      <h4>🚫 무조건 패스되는 이름</h4>
+      <div class="hidden-input-row">
+        <input id="forcePassInput" type="text" placeholder="이름 입력">
+        <button id="addForcePassBtn" class="btn btn-outline" type="button" style="height:38px;padding:0 14px;font-size:13px;">추가</button>
+      </div>
+      <div id="forcePassTags" class="tag-list"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="hiddenCloseBtn" class="btn btn-primary btn-full" type="button" style="height:40px;">저장하고 닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = "ladder_hidden_rules_v1";
+
+  function loadRules() {
+    try {
+      let raw = "";
+      if (window.AndroidPrefs && typeof window.AndroidPrefs.getRules === "function") {
+        raw = window.AndroidPrefs.getRules() || "";
+      }
+      if (!raw) {
+        raw = localStorage.getItem(STORAGE_KEY) || "";
+      }
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          forceWin: Array.isArray(parsed.forceWin) ? parsed.forceWin : ["이종환"],
+          forcePass: Array.isArray(parsed.forcePass) ? parsed.forcePass : []
+        };
+      }
+    } catch (_) {}
+    return { forceWin: ["이종환"], forcePass: [] };
+  }
+
+  function saveRules() {
+    const serialized = JSON.stringify(hiddenRules);
+    try {
+      if (window.AndroidPrefs && typeof window.AndroidPrefs.saveRules === "function") {
+        window.AndroidPrefs.saveRules(serialized);
+      }
+    } catch (_) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, serialized);
+    } catch (_) {}
+  }
+
+  let hiddenRules = loadRules();
+
+  // State
+  let players = [];
+  let winCount = 1;
+  let ladderRungs = []; // array of { row, col } (connects col and col+1)
+  let totalRows = 12;
+  let mapping = []; // startCol -> endCol
+  let endOutcomes = []; // endCol -> 'win' | 'pass'
+  let revealedBottom = false;
+  let playedSet = new Set();
+  let activePath = null; // { startCol, points, progress, isWin }
+  let highlightAllWins = false;
+  let animFrameId = null;
+  let isAnimating = false;
+  let winPopupTimer = null;
+
+  // DOM
+  const setupSection = document.getElementById("setupSection");
+  const gameSection = document.getElementById("gameSection");
+  const headerSub = document.getElementById("headerSub");
+  const countInput = document.getElementById("countInput");
+  const winCountInput = document.getElementById("winCountInput");
+  const makeSlotsBtn = document.getElementById("makeSlotsBtn");
+  const setupError = document.getElementById("setupError");
+  const namesPanel = document.getElementById("namesPanel");
+  const nameInputsGrid = document.getElementById("nameInputsGrid");
+  const resetNamesBtn = document.getElementById("resetNamesBtn");
+  const startGameBtn = document.getElementById("startGameBtn");
+
+  const boardWrap = document.getElementById("boardWrap");
+  const boardInner = document.getElementById("boardInner");
+  const scrollHint = document.getElementById("scrollHint");
+  const topRow = document.getElementById("topRow");
+  const bottomRow = document.getElementById("bottomRow");
+  const canvas = document.getElementById("ladderCanvas");
+  const ctx = canvas.getContext("2d");
+  const statusBar = document.getElementById("statusBar");
+  const infoPill = document.getElementById("infoPill");
+
+  const showAllBtn = document.getElementById("showAllBtn");
+  const toggleRevealBtn = document.getElementById("toggleRevealBtn");
+  const reorderBtn = document.getElementById("reorderBtn");
+  const shuffleBtn = document.getElementById("shuffleBtn");
+  const redrawBtn = document.getElementById("redrawBtn");
+  const backSetupBtn = document.getElementById("backSetupBtn");
+
+  // Win Popup DOM
+  const winPopupBackdrop = document.getElementById("winPopupBackdrop");
+  const winPopupName = document.getElementById("winPopupName");
+  const winTimerFill = document.getElementById("winTimerFill");
+
+  // Order Modal DOM
+  const orderModalBackdrop = document.getElementById("orderModalBackdrop");
+  const orderGrid = document.getElementById("orderGrid");
+  const orderResetBtn = document.getElementById("orderResetBtn");
+  const orderAutoBtn = document.getElementById("orderAutoBtn");
+  const orderCancelBtn = document.getElementById("orderCancelBtn");
+  const orderConfirmBtn = document.getElementById("orderConfirmBtn");
+  let orderPicked = [];
+
+  // All Results Modal DOM
+  const allModalBackdrop = document.getElementById("allModalBackdrop");
+  const allModalSub = document.getElementById("allModalSub");
+  const allWinChips = document.getElementById("allWinChips");
+  const allPassChips = document.getElementById("allPassChips");
+  const allModalCloseBtn = document.getElementById("allModalCloseBtn");
+
+  // Hidden Modal DOM
+  const secretTarget = document.getElementById("secretTarget");
+  const hiddenModalBackdrop = document.getElementById("hiddenModalBackdrop");
+  const forceWinInput = document.getElementById("forceWinInput");
+  const addForceWinBtn = document.getElementById("addForceWinBtn");
+  const forceWinTags = document.getElementById("forceWinTags");
+  const forcePassInput = document.getElementById("forcePassInput");
+  const addForcePassBtn = document.getElementById("addForcePassBtn");
+  const forcePassTags = document.getElementById("forcePassTags");
+  const hiddenCloseBtn = document.getElementById("hiddenCloseBtn");
+
+  // Helpers
+  const norm = (s) => (s || "").trim();
+
+  function syncWinCountBounds() {
+    const n = parseInt(countInput.value, 10);
+    if (!isNaN(n) && n >= 2) {
+      winCountInput.max = String(n - 1);
+      const w = parseInt(winCountInput.value, 10);
+      if (!isNaN(w) && w >= n) {
+        winCountInput.value = String(n - 1);
+      }
+    }
+  }
+
+  countInput.addEventListener("input", syncWinCountBounds);
+
+  function buildNameInputs(count, existingNames = []) {
+    nameInputsGrid.innerHTML = "";
+    for (let i = 0; i < count; i++) {
+      const slot = document.createElement("div");
+      slot.className = "name-slot";
+      const num = document.createElement("span");
+      num.textContent = String(i + 1);
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.className = "name-input";
+      inp.placeholder = `참가자 ${i + 1}`;
+      inp.value = existingNames[i] || "";
+      inp.autocomplete = "off";
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const all = nameInputsGrid.querySelectorAll(".name-input");
+          if (i + 1 < all.length) {
+            all[i + 1].focus();
+          } else {
+            startGameBtn.click();
+          }
+        }
+      });
+      slot.appendChild(num);
+      slot.appendChild(inp);
+      nameInputsGrid.appendChild(slot);
+    }
+    namesPanel.classList.add("active");
+    const first = nameInputsGrid.querySelector(".name-input");
+    if (first && !existingNames.length) first.focus();
+  }
+
+  makeSlotsBtn.addEventListener("click", () => {
+    setupError.textContent = "";
+    const n = parseInt(countInput.value, 10);
+    const w = parseInt(winCountInput.value, 10);
+    if (isNaN(n) || n < 2 || n > 30) {
+      setupError.textContent = "참가 인원은 2명에서 30명 사이로 입력해 주세요.";
+      countInput.focus();
+      return;
+    }
+    if (isNaN(w) || w < 1 || w > n - 1) {
+      setupError.textContent = `당첨 수는 1명에서 ${n - 1}명 사이로 입력해 주세요.`;
+      winCountInput.focus();
+      return;
+    }
+    const current = Array.from(nameInputsGrid.querySelectorAll(".name-input")).map(el => el.value);
+    buildNameInputs(n, current);
+  });
+
+  countInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      makeSlotsBtn.click();
+    }
+  });
+
+  winCountInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      makeSlotsBtn.click();
+    }
+  });
+
+  resetNamesBtn.addEventListener("click", () => {
+    nameInputsGrid.querySelectorAll(".name-input").forEach(el => { el.value = ""; });
+    setupError.textContent = "";
+    const first = nameInputsGrid.querySelector(".name-input");
+    if (first) first.focus();
+  });
+
+  startGameBtn.addEventListener("click", () => {
+    setupError.textContent = "";
+    const inputs = Array.from(nameInputsGrid.querySelectorAll(".name-input"));
+    if (inputs.length < 2) {
+      setupError.textContent = "먼저 참가 인원을 입력하고 칸 만들기를 눌러주세요.";
+      return;
+    }
+    const w = parseInt(winCountInput.value, 10);
+    if (isNaN(w) || w < 1 || w > inputs.length - 1) {
+      setupError.textContent = `당첨 수는 1명에서 ${inputs.length - 1}명 사이로 입력해 주세요.`;
+      return;
+    }
+    const filled = inputs.map((el, idx) => norm(el.value) || `참가자${idx + 1}`);
+    players = filled;
+    winCount = w;
+    enterGame();
+  });
+
+  // Ladder generation & hidden mapping
+  function generateLadder() {
+    const n = players.length;
+    totalRows = Math.max(10, Math.min(18, n + 5));
+    ladderRungs = [];
+
+    // Generate valid non-adjacent rungs per row
+    for (let r = 0; r < totalRows; r++) {
+      let c = 0;
+      while (c < n - 1) {
+        if (Math.random() < 0.38) {
+          ladderRungs.push({ row: r, col: c });
+          c += 2; // prevent adjacent rungs on the same row
+        } else {
+          c += 1;
+        }
+      }
+    }
+
+    // Ensure every adjacent pair has at least 1 rung so it looks lively
+    for (let c = 0; c < n - 1; c++) {
+      const hasAny = ladderRungs.some(rg => rg.col === c);
+      if (!hasAny) {
+        const candidateRows = [];
+        for (let r = 0; r < totalRows; r++) {
+          const conflict = ladderRungs.some(rg => rg.row === r && (rg.col === c - 1 || rg.col === c + 1));
+          if (!conflict) candidateRows.push(r);
+        }
+        if (candidateRows.length > 0) {
+          const pick = candidateRows[Math.floor(Math.random() * candidateRows.length)];
+          ladderRungs.push({ row: pick, col: c });
+        }
+      }
+    }
+
+    // Compute exact 1:1 mapping from top startCol to bottom endCol
+    mapping = [];
+    for (let start = 0; start < n; start++) {
+      let col = start;
+      for (let r = 0; r < totalRows; r++) {
+        if (ladderRungs.some(rg => rg.row === r && rg.col === col)) {
+          col = col + 1;
+        } else if (ladderRungs.some(rg => rg.row === r && rg.col === col - 1)) {
+          col = col - 1;
+        }
+      }
+      mapping[start] = col;
+    }
+
+    assignOutcomesWithRules();
+  }
+
+  function assignOutcomesWithRules() {
+    const n = players.length;
+    const forceWinSet = new Set(hiddenRules.forceWin.map(norm).filter(Boolean));
+    const forcePassSet = new Set(hiddenRules.forcePass.map(norm).filter(Boolean));
+
+    const guaranteedWinCols = [];
+    const neutralCols = [];
+    const guaranteedPassCols = [];
+
+    for (let i = 0; i < n; i++) {
+      const nm = norm(players[i]);
+      if (forceWinSet.has(nm)) {
+        guaranteedWinCols.push(i);
+      } else if (forcePassSet.has(nm)) {
+        guaranteedPassCols.push(i);
+      } else {
+        neutralCols.push(i);
+      }
+    }
+
+    // Shuffle helper
+    const shuffleArr = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    const winningStartCols = new Set();
+    // 1) All guaranteed winners win (if more than winCount, cap only if needed? User wants guaranteed win regardless)
+    // Respect user's exact rule: guaranteed win names ALWAYS win, up to n-1 if needed, else fill up to winCount.
+    for (const c of guaranteedWinCols) {
+      if (winningStartCols.size < Math.max(winCount, guaranteedWinCols.length)) {
+        winningStartCols.add(c);
+      }
+    }
+    // 2) Fill remaining winner slots from neutral participants
+    for (const c of shuffleArr(neutralCols)) {
+      if (winningStartCols.size >= winCount) break;
+      winningStartCols.add(c);
+    }
+    // 3) Fallback only if neutral + forcedWin < winCount (fill from pass pool)
+    for (const c of shuffleArr(guaranteedPassCols)) {
+      if (winningStartCols.size >= winCount) break;
+      winningStartCols.add(c);
+    }
+
+    endOutcomes = new Array(n).fill("pass");
+    for (const startCol of winningStartCols) {
+      const endCol = mapping[startCol];
+      endOutcomes[endCol] = "win";
+    }
+  }
+
+  function enterGame() {
+    setupSection.style.display = "none";
+    gameSection.classList.add("active");
+    headerSub.textContent = "참가자 이름을 누르면 해당 순번에서 사다리를 탑니다.";
+    infoPill.textContent = `총 ${players.length}명 · 당첨 ${winCount}명`;
+
+    // 5-person rule: <=5 fit 100% width without scroll; >=6 horizontal scroll
+    if (players.length <= 5) {
+      boardInner.style.width = "100%";
+      boardInner.style.minWidth = "0";
+      scrollHint.classList.remove("show");
+    } else {
+      const minW = players.length * 76;
+      boardInner.style.width = `${minW}px`;
+      boardInner.style.minWidth = `${minW}px`;
+      scrollHint.classList.add("show");
+    }
+
+    resetRoundState();
+    generateLadder();
+    renderBoardDOM();
+    requestAnimationFrame(() => drawLadder());
+  }
+
+  function resetRoundState() {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    isAnimating = false;
+    activePath = null;
+    highlightAllWins = false;
+    revealedBottom = false;
+    playedSet.clear();
+    toggleRevealBtn.textContent = "👁️ 하단 공개";
+    statusBar.textContent = "";
+    statusBar.className = "status-bar";
+  }
+
+  function renderBoardDOM() {
+    topRow.innerHTML = "";
+    bottomRow.innerHTML = "";
+
+    players.forEach((name, idx) => {
+      const cell = document.createElement("div");
+      cell.className = "slot-cell";
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "player-btn";
+      btn.dataset.index = String(idx);
+
+      const numEl = document.createElement("span");
+      numEl.className = "p-num";
+      numEl.textContent = String(idx + 1);
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "p-name";
+      nameEl.textContent = name;
+      nameEl.title = name;
+
+      const badgeEl = document.createElement("span");
+      badgeEl.className = "p-badge";
+
+      btn.appendChild(numEl);
+      btn.appendChild(nameEl);
+      btn.appendChild(badgeEl);
+
+      btn.addEventListener("click", () => runPlayer(idx));
+      cell.appendChild(btn);
+      topRow.appendChild(cell);
+
+      // Bottom outcome cell
+      const bCell = document.createElement("div");
+      bCell.className = "slot-cell";
+      const card = document.createElement("div");
+      card.className = "outcome-card";
+      card.dataset.endIndex = String(idx);
+      card.textContent = "?";
+      bCell.appendChild(card);
+      bottomRow.appendChild(bCell);
+    });
+
+    updateBottomCardsUI();
+  }
+
+  function updateBottomCardsUI() {
+    const cards = bottomRow.querySelectorAll(".outcome-card");
+    cards.forEach((card, endIdx) => {
+      const isPlayedEnd = Array.from(playedSet).some(s => mapping[s] === endIdx);
+      const show = revealedBottom || isPlayedEnd;
+      card.classList.remove("revealed", "win", "pass");
+      if (show) {
+        const isWin = endOutcomes[endIdx] === "win";
+        card.classList.add("revealed", isWin ? "win" : "pass");
+        card.textContent = isWin ? "당첨" : "패스";
+      } else {
+        card.textContent = "?";
+      }
+    });
+
+    const btns = topRow.querySelectorAll(".player-btn");
+    btns.forEach((btn, idx) => {
+      const badge = btn.querySelector(".p-badge");
+      btn.classList.remove("done-win", "done-pass", "selected");
+      badge.className = "p-badge";
+      badge.textContent = "";
+
+      if (activePath && activePath.startCol === idx) {
+        btn.classList.add("selected");
+      }
+      if (playedSet.has(idx)) {
+        const isWin = endOutcomes[mapping[idx]] === "win";
+        btn.classList.add(isWin ? "done-win" : "done-pass");
+        badge.classList.add(isWin ? "win" : "pass");
+        badge.textContent = isWin ? "당첨" : "패스";
+      }
+    });
+  }
+
+  // Exact pixel geometry aligned to flex slot centers
+  function getMetrics() {
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    const n = players.length;
+    const colW = W / n;
+    const xs = Array.from({ length: n }, (_, i) => (i + 0.5) * colW);
+    const topY = 8;
+    const botY = H - 8;
+    const padY = 18;
+    const ys = Array.from({ length: totalRows }, (_, r) =>
+      topY + padY + (r * (botY - topY - padY * 2)) / Math.max(1, totalRows - 1)
+    );
+    return { W, H, xs, topY, botY, ys };
+  }
+
+  function buildPathPoints(startCol) {
+    const { xs, topY, botY, ys } = getMetrics();
+    const pts = [{ x: xs[startCol], y: topY }];
+    let col = startCol;
+    for (let r = 0; r < totalRows; r++) {
+      const goRight = ladderRungs.some(rg => rg.row === r && rg.col === col);
+      const goLeft = ladderRungs.some(rg => rg.row === r && rg.col === col - 1);
+      if (goRight) {
+        pts.push({ x: xs[col], y: ys[r] });
+        col += 1;
+        pts.push({ x: xs[col], y: ys[r] });
+      } else if (goLeft) {
+        pts.push({ x: xs[col], y: ys[r] });
+        col -= 1;
+        pts.push({ x: xs[col], y: ys[r] });
+      }
+    }
+    pts.push({ x: xs[col], y: botY });
+    return pts;
+  }
+
+  function drawPolylinePartial(pts, progress, strokeColor, lineWidth, drawHead = false) {
+    if (pts.length < 2) return;
+    let totalLen = 0;
+    const segLens = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+      segLens.push(l);
+      totalLen += l;
+    }
+    const targetLen = totalLen * Math.max(0, Math.min(1, progress));
+    let acc = 0;
+    let head = pts[0];
+
+    ctx.save();
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = lineWidth;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+
+    for (let i = 0; i < segLens.length; i++) {
+      const len = segLens[i];
+      if (acc + len <= targetLen) {
+        ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+        acc += len;
+        head = pts[i + 1];
+      } else {
+        const remain = targetLen - acc;
+        const ratio = len > 0 ? remain / len : 0;
+        const nx = pts[i].x + (pts[i + 1].x - pts[i].x) * ratio;
+        const ny = pts[i].y + (pts[i + 1].y - pts[i].y) * ratio;
+        ctx.lineTo(nx, ny);
+        head = { x: nx, y: ny };
+        break;
+      }
+    }
+    ctx.stroke();
+
+    if (drawHead) {
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = strokeColor;
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawLadder() {
+    if (!players.length) return;
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    if (W === 0 || H === 0) return;
+
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const { xs, topY, botY, ys } = getMetrics();
+
+    // Base vertical rails
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    for (let i = 0; i < players.length; i++) {
+      ctx.beginPath();
+      ctx.moveTo(xs[i], topY);
+      ctx.lineTo(xs[i], botY);
+      ctx.stroke();
+    }
+
+    // Horizontal rungs
+    ctx.strokeStyle = "#b8c5d9";
+    ctx.lineWidth = 2.6;
+    for (const rg of ladderRungs) {
+      const y = ys[rg.row];
+      ctx.beginPath();
+      ctx.moveTo(xs[rg.col], y);
+      ctx.lineTo(xs[rg.col + 1], y);
+      ctx.stroke();
+    }
+
+    // Highlight all winning paths when "한번에 보기" used
+    if (highlightAllWins) {
+      for (let i = 0; i < players.length; i++) {
+        if (endOutcomes[mapping[i]] === "win") {
+          const pts = buildPathPoints(i);
+          drawPolylinePartial(pts, 1, "#16a34a", 4.5, false);
+        }
+      }
+    }
+
+    // Active animated path
+    if (activePath) {
+      const pts = buildPathPoints(activePath.startCol);
+      const color = activePath.progress >= 1
+        ? (activePath.isWin ? "#16a34a" : "#245bd6")
+        : "#245bd6";
+      drawPolylinePartial(pts, activePath.progress, color, 5, true);
+    }
+  }
+
+  function runPlayer(startCol) {
+    if (isAnimating) return;
+    highlightAllWins = false;
+    const endCol = mapping[startCol];
+    const isWin = endOutcomes[endCol] === "win";
+
+    isAnimating = true;
+    activePath = { startCol, progress: 0, isWin };
+    updateBottomCardsUI();
+    statusBar.className = "status-bar";
+    statusBar.textContent = `${players[startCol]} 출발!`;
+
+    const duration = 1250;
+    const startTime = performance.now();
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      // Ease in-out slight
+      activePath.progress = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      drawLadder();
+
+      if (t < 1) {
+        animFrameId = requestAnimationFrame(step);
+      } else {
+        activePath.progress = 1;
+        isAnimating = false;
+        playedSet.add(startCol);
+        updateBottomCardsUI();
+        drawLadder();
+
+        if (isWin) {
+          statusBar.className = "status-bar win";
+          statusBar.textContent = `🎉 ${players[startCol]} — 당첨!`;
+          showWinPopup(players[startCol]);
+        } else {
+          statusBar.className = "status-bar pass";
+          statusBar.textContent = `${players[startCol]} — 패스`;
+        }
+      }
+    }
+    animFrameId = requestAnimationFrame(step);
+  }
+
+  // Win Popup (5s green progress bar timer ONLY, click anywhere closes immediately)
+  function showWinPopup(name) {
+    closeWinPopup();
+    winPopupName.textContent = name;
+    winPopupBackdrop.classList.add("open");
+
+    // Reset and animate green bar from 100% -> 0% over 5s
+    winTimerFill.style.transition = "none";
+    winTimerFill.style.transform = "scaleX(1)";
+    void winTimerFill.offsetWidth;
+    winTimerFill.style.transition = "transform 5s linear";
+    winTimerFill.style.transform = "scaleX(0)";
+
+    launchConfetti();
+    winPopupTimer = setTimeout(() => {
+      closeWinPopup();
+    }, 5000);
+  }
+
+  function closeWinPopup() {
+    if (winPopupTimer) {
+      clearTimeout(winPopupTimer);
+      winPopupTimer = null;
+    }
+    winPopupBackdrop.classList.remove("open");
+  }
+
+  winPopupBackdrop.addEventListener("click", closeWinPopup);
+
+  // Toolbar Actions
+  toggleRevealBtn.addEventListener("click", () => {
+    revealedBottom = !revealedBottom;
+    toggleRevealBtn.textContent = revealedBottom ? "🙈 하단 숨기기" : "👁️ 하단 공개";
+    updateBottomCardsUI();
+  });
+
+  redrawBtn.addEventListener("click", () => {
+    resetRoundState();
+    generateLadder();
+    renderBoardDOM();
+    drawLadder();
+  });
+
+  shuffleBtn.addEventListener("click", () => {
+    for (let i = players.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [players[i], players[j]] = [players[j], players[i]];
+    }
+    resetRoundState();
+    generateLadder();
+    renderBoardDOM();
+    drawLadder();
+  });
+
+  backSetupBtn.addEventListener("click", () => {
+    resetRoundState();
+    gameSection.classList.remove("active");
+    setupSection.style.display = "block";
+    headerSub.textContent = "참가 인원과 당첨 수를 입력하고 사다리 타기를 시작하세요.";
+    countInput.value = String(players.length);
+    winCountInput.value = String(winCount);
+    syncWinCountBounds();
+    buildNameInputs(players.length, players);
+  });
+
+  // Show All Results Modal
+  showAllBtn.addEventListener("click", () => {
+    if (isAnimating) return;
+    revealedBottom = true;
+    toggleRevealBtn.textContent = "🙈 하단 숨기기";
+    for (let i = 0; i < players.length; i++) playedSet.add(i);
+    activePath = null;
+    highlightAllWins = true;
+    updateBottomCardsUI();
+    drawLadder();
+
+    const winners = [];
+    const passers = [];
+    players.forEach((p, idx) => {
+      const item = `${idx + 1}. ${p}`;
+      if (endOutcomes[mapping[idx]] === "win") winners.push(item);
+      else passers.push(item);
+    });
+
+    allModalSub.textContent = `총 ${players.length}명 중 ${winners.length}명 당첨`;
+    allWinChips.innerHTML = winners.map(t => `<span class="res-chip win">${escapeHtml(t)}</span>`).join("");
+    allPassChips.innerHTML = passers.map(t => `<span class="res-chip pass">${escapeHtml(t)}</span>`).join("");
+    allModalBackdrop.classList.add("open");
+    launchConfetti();
+  });
+
+  allModalCloseBtn.addEventListener("click", () => allModalBackdrop.classList.remove("open"));
+  allModalBackdrop.addEventListener("click", (e) => {
+    if (e.target === allModalBackdrop) allModalBackdrop.classList.remove("open");
+  });
+
+  // Reorder Modal
+  function renderOrderGrid() {
+    orderGrid.innerHTML = "";
+    players.forEach((name, idx) => {
+      const pickPos = orderPicked.indexOf(idx);
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "order-item" + (pickPos !== -1 ? " picked" : "");
+      item.textContent = name;
+      if (pickPos !== -1) {
+        const b = document.createElement("span");
+        b.className = "order-badge";
+        b.textContent = String(pickPos + 1);
+        item.appendChild(b);
+      }
+      item.addEventListener("click", () => {
+        const pos = orderPicked.indexOf(idx);
+        if (pos !== -1) {
+          orderPicked.splice(pos, 1);
+        } else {
+          orderPicked.push(idx);
+        }
+        renderOrderGrid();
+      });
+      orderGrid.appendChild(item);
+    });
+  }
+
+  reorderBtn.addEventListener("click", () => {
+    orderPicked = [];
+    renderOrderGrid();
+    orderModalBackdrop.classList.add("open");
+  });
+
+  orderResetBtn.addEventListener("click", () => {
+    orderPicked = [];
+    renderOrderGrid();
+  });
+
+  orderAutoBtn.addEventListener("click", () => {
+    const remaining = players.map((_, i) => i).filter(i => !orderPicked.includes(i));
+    for (let i = remaining.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+    }
+    orderPicked = orderPicked.concat(remaining);
+    renderOrderGrid();
+  });
+
+  orderCancelBtn.addEventListener("click", () => orderModalBackdrop.classList.remove("open"));
+  orderModalBackdrop.addEventListener("click", (e) => {
+    if (e.target === orderModalBackdrop) orderModalBackdrop.classList.remove("open");
+  });
+
+  orderConfirmBtn.addEventListener("click", () => {
+    const remaining = players.map((_, i) => i).filter(i => !orderPicked.includes(i));
+    const finalIndices = orderPicked.concat(remaining);
+    players = finalIndices.map(i => players[i]);
+    orderModalBackdrop.classList.remove("open");
+    resetRoundState();
+    generateLadder();
+    renderBoardDOM();
+    drawLadder();
+  });
+
+  // Hidden Settings (3-second long press on 🎯)
+  let secretTimer = null;
+
+  function startSecretHold(e) {
+    if (e.cancelable) e.preventDefault();
+    cancelSecretHold();
+    secretTimer = setTimeout(() => {
+      secretTimer = null;
+      openHiddenModal();
+    }, 3000);
+  }
+
+  function cancelSecretHold() {
+    if (secretTimer) {
+      clearTimeout(secretTimer);
+      secretTimer = null;
+    }
+  }
+
+  secretTarget.addEventListener("pointerdown", startSecretHold);
+  secretTarget.addEventListener("pointerup", cancelSecretHold);
+  secretTarget.addEventListener("pointerleave", cancelSecretHold);
+  secretTarget.addEventListener("pointercancel", cancelSecretHold);
+  secretTarget.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  function renderHiddenTags() {
+    forceWinTags.innerHTML = "";
+    hiddenRules.forceWin.forEach((nm, idx) => {
+      const tag = document.createElement("span");
+      tag.className = "tag win";
+      tag.innerHTML = `${escapeHtml(nm)} <button type="button" aria-label="삭제">×</button>`;
+      tag.querySelector("button").addEventListener("click", () => {
+        hiddenRules.forceWin.splice(idx, 1);
+        saveRules();
+        renderHiddenTags();
+      });
+      forceWinTags.appendChild(tag);
+    });
+
+    forcePassTags.innerHTML = "";
+    hiddenRules.forcePass.forEach((nm, idx) => {
+      const tag = document.createElement("span");
+      tag.className = "tag pass";
+      tag.innerHTML = `${escapeHtml(nm)} <button type="button" aria-label="삭제">×</button>`;
+      tag.querySelector("button").addEventListener("click", () => {
+        hiddenRules.forcePass.splice(idx, 1);
+        saveRules();
+        renderHiddenTags();
+      });
+      forcePassTags.appendChild(tag);
+    });
+  }
+
+  function openHiddenModal() {
+    renderHiddenTags();
+    hiddenModalBackdrop.classList.add("open");
+  }
+
+  function addRule(type) {
+    const inp = type === "win" ? forceWinInput : forcePassInput;
+    const val = norm(inp.value);
+    if (!val) return;
+    // Remove from opposite list if present
+    hiddenRules.forceWin = hiddenRules.forceWin.filter(n => norm(n) !== val);
+    hiddenRules.forcePass = hiddenRules.forcePass.filter(n => norm(n) !== val);
+    if (type === "win") hiddenRules.forceWin.push(val);
+    else hiddenRules.forcePass.push(val);
+    inp.value = "";
+    saveRules();
+    renderHiddenTags();
+  }
+
+  addForceWinBtn.addEventListener("click", () => addRule("win"));
+  addForcePassBtn.addEventListener("click", () => addRule("pass"));
+  forceWinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") addRule("win"); });
+  forcePassInput.addEventListener("keydown", (e) => { if (e.key === "Enter") addRule("pass"); });
+
+  function closeHiddenModal() {
+    hiddenModalBackdrop.classList.remove("open");
+    if (players.length >= 2 && gameSection.classList.contains("active")) {
+      assignOutcomesWithRules();
+      updateBottomCardsUI();
+      drawLadder();
+    }
+  }
+
+  hiddenCloseBtn.addEventListener("click", closeHiddenModal);
+  hiddenModalBackdrop.addEventListener("click", (e) => {
+    if (e.target === hiddenModalBackdrop) closeHiddenModal();
+  });
+
+  // Confetti
+  const confettiCanvas = document.getElementById("confettiCanvas");
+  const cctx = confettiCanvas.getContext("2d");
+  let confettiPieces = [];
+  let confettiAnim = null;
+
+  function launchConfetti() {
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+    const colors = ["#245bd6", "#16a34a", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"];
+    confettiPieces = Array.from({ length: 75 }, () => ({
+      x: Math.random() * confettiCanvas.width,
+      y: -20 - Math.random() * 120,
+      w: 6 + Math.random() * 6,
+      h: 4 + Math.random() * 5,
+      vx: (Math.random() - 0.5) * 3.5,
+      vy: 3 + Math.random() * 4,
+      rot: Math.random() * Math.PI * 2,
+      vr: (Math.random() - 0.5) * 0.2,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1
+    }));
+    if (confettiAnim) cancelAnimationFrame(confettiAnim);
+    animateConfetti();
+  }
+
+  function animateConfetti() {
+    cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    let alive = 0;
+    for (const p of confettiPieces) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      p.vy += 0.06;
+      if (p.y > confettiCanvas.height * 0.78) p.alpha -= 0.025;
+      if (p.alpha > 0 && p.y < confettiCanvas.height + 20) {
+        alive++;
+        cctx.save();
+        cctx.globalAlpha = Math.max(0, p.alpha);
+        cctx.translate(p.x, p.y);
+        cctx.rotate(p.rot);
+        cctx.fillStyle = p.color;
+        cctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cctx.restore();
+      }
+    }
+    if (alive > 0) {
+      confettiAnim = requestAnimationFrame(animateConfetti);
+    } else {
+      cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiAnim = null;
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Keep canvas sharply aligned on any resize
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => drawLadder()).observe(boardInner);
+  }
+  window.addEventListener("resize", () => drawLadder());
+
+  // Safe PWA service worker registration (only on http/https)
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
